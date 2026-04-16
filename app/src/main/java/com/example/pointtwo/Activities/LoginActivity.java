@@ -12,10 +12,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.pointtwo.SessionManager;
 import com.example.pointtwo.Database.DatabaseHelper;
 import com.example.pointtwo.Models.User;
 import com.example.pointtwo.R;
-import com.example.pointtwo.SessionManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -35,8 +35,17 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
+        dbHelper = new DatabaseHelper(this);
+
+        User currentUser = SessionManager.getInstance(this).getCurrentUser();
+
+        if (currentUser != null) {
+            goToDashboard(currentUser);
+            return;
+        }
 
         connectComponents();
+
 
         btnLogin.setOnClickListener(v -> validateLogin());
 
@@ -72,7 +81,7 @@ public class LoginActivity extends AppCompatActivity {
             tilPassword.setError("Password is required");
             isValid = false;
         } else if (password.length() < 2) {
-            tilPassword.setError("Password must be at least 6 characters");
+            tilPassword.setError("Password must be at least 2 characters");
             isValid = false;
         }
 
@@ -81,6 +90,7 @@ public class LoginActivity extends AppCompatActivity {
 
             if (loggedInUser != null) {
                 Toast.makeText(this, "Login Successfull!", Toast.LENGTH_LONG).show();
+                SessionManager.getInstance(this).loginUser(loggedInUser);
                 goToDashboard(loggedInUser);
             } else {
                 Toast.makeText(this, "Invalid email or password", Toast.LENGTH_LONG).show();
@@ -90,7 +100,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void goToDashboard(User user) {
-        SessionManager.getInstance().loginUser(user);
+
 
         Intent intent;
 
